@@ -1,34 +1,43 @@
-import { useSelector, useDispatch } from "react-redux";
 import { useState } from "react";
-import { onSuccess } from "./slice";
+import { useSelector, useDispatch } from "react-redux";
+import { onSuccess, onRemove } from "./slice";
+
 
 export default function BookingSummary() {
 
   const dispatch = useDispatch();
 
-  const userBooking = useSelector((state) => state.ticketReducer.userBooking);
-  const total = userBooking.total;
-  const userBookingList = userBooking.books;
+  const bookingInfo = useSelector((state) => state.ticketReducer.userBooking);
+
   const [name, setName] = useState("");
 
-  const renderBookingBoard = () => {
-    if (userBookingList.length === 0) {
-       return (
-        <tr><td colSpan="2" className="empty-message">No seats selected</td></tr>
+  const renderBookInfo = () => {
+    if (bookingInfo.books.length === 0) {
+      return (<tr><td colSpan="3" className="empty-message">No seats selected</td></tr>);
+    }
+    else {
+      return (
+        bookingInfo.books.map((info) => {
+          return (<tr key={info.soGhe}>
+            <td>{info.soGhe}</td>
+            <td>{info.gia}</td>
+            <td>
+              <button 
+                className="remove-btn" 
+                type="button"
+                onClick={() => dispatch(onRemove({ soGhe: info.soGhe, gia: info.gia }))}
+              >
+                X
+              </button>
+            </td>
+          </tr>)
+        })
       )
     }
-    return (
-      userBookingList.map((booking) => (
-        <tr key={booking.soGhe}>
-          <td>{booking.soGhe}</td>
-          <td>{booking.gia}</td>
-      </tr>
-      ))
-    )
   }
 
   const confirmBooking = () => {
-    alert(`Thank you user ${name}. Booking success, total pay: ${total} đ`);
+    alert(`Thank you user ${name}. Booking success, total pay: ${bookingInfo.total} đ`);
   }
 
   return (
@@ -41,26 +50,28 @@ export default function BookingSummary() {
       <h3>Selected seats</h3>
       <table>
         <thead>
-          <tr><th>Seat</th><th>Price</th></tr>
+          <tr><th>Seat</th><th>Price</th><th>Remove</th></tr>
         </thead>
         <tbody>
-          {renderBookingBoard()}
+          {renderBookInfo()}
         </tbody>
         <tfoot>
-          <tr><th>Total</th><th>{total} đ</th></tr>
+          <tr><th>Total</th><th colSpan="2">{bookingInfo.total} đ</th></tr>
         </tfoot>
       </table>
 
-      <button onClick={
-        () => {
-          confirmBooking();
-          dispatch(onSuccess());
-          setName("");
-        }} 
+      <button
+        onClick={
+          () => {
+            confirmBooking();
+            dispatch(onSuccess());
+            setName("");
+          }
+        }
         className="confirm"
         type="button"
-        disabled={userBooking.total === 0 || name.trim() === ""}
-        >CONFIRM BOOKING</button>
+        disabled={bookingInfo.books.length === 0 || name.trim() === ""}
+      >CONFIRM BOOKING</button>
     </aside>
   );
 }
